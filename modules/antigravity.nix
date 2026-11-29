@@ -248,7 +248,8 @@ in {
       paths = [antigravity.package];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
-        wrapProgram "$out/bin/agy" \
+        rm "$out/bin/agy"
+        makeWrapper ${antigravity.package}/bin/agy "$out/bin/agy" \
           --run ${lib.escapeShellArg (parseArgsScript + customizationsScript + gatewayScript + acpApiKeyScript)}
       '';
       meta = antigravity.package.meta;

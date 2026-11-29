@@ -47,7 +47,8 @@ in {
       paths = [codex.package];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
-        wrapProgram $out/bin/codex --run ${lib.escapeShellArg ''
+        rm $out/bin/codex
+        makeWrapper ${codex.package}/bin/codex $out/bin/codex --run ${lib.escapeShellArg ''
           codex_home="''${CODEX_HOME:-$HOME/.codex}"
           agents_target="$(${pkgs.coreutils}/bin/readlink "$codex_home/AGENTS.md" 2>/dev/null)" || true
           ${
