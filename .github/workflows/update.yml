@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 * * * *"
-    - cron: "3 8 * * 1"
 
 permissions:
   contents: read
@@ -30,17 +29,12 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
-          REFRESH_INPUTS: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '3 8 * * 1' }}
         run: |
           set -euo pipefail
           outdated=$(./update.sh --outdated | xargs)
           echo "outdated=$outdated" >> "$GITHUB_OUTPUT"
-          if [ -n "$outdated" ] || [ "$REFRESH_INPUTS" = true ]; then
-            echo "update_needed=true" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Check cache configuration
-        if: steps.check.outputs.update_needed == 'true'
         env:
           CACHIX_CACHE_NAME: ${{ vars.CACHIX_CACHE_NAME }}
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
@@ -49,24 +43,19 @@ jobs:
           : "${CACHIX_AUTH_TOKEN:?Set the CACHIX_AUTH_TOKEN repository secret}"
 
       - name: Install Nix
-        if: steps.check.outputs.update_needed == 'true'
         uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
 
       - name: Update
         id: update
-        if: steps.check.outputs.update_needed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           OUTDATED: ${{ steps.check.outputs.outdated }}
-          REFRESH_INPUTS: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '3 8 * * 1' }}
         run: |
           set -euo pipefail
           for channel in $OUTDATED; do
             ./update.sh "$channel"
           done
-          if [ "$REFRESH_INPUTS" = true ]; then
-            nix flake update
-          fi
+          nix flake update
           git diff --quiet && exit 0
           nix flake check --no-build --all-systems --no-update-lock-file
           nix build --no-link --no-update-lock-file .#checks.x86_64-linux.module
@@ -187,7 +176,7 @@ jobs:
             git commit -m "updated $channel to $(sed -n 's/^  version = "\(.*\)";/\1/p' "sources/$channel.nix")" -- "sources/$channel.nix"
           done
           if ! git diff --quiet -- flake.lock && built stable && built nightly; then
-            git commit -m "updated nixpkgs" -- flake.lock
+            git commit -m "updated nix inputs" -- flake.lock
           fi
           git diff --quiet "origin/$UPDATE_BRANCH" HEAD && exit 0
           git push origin "HEAD:$UPDATE_BRANCH"
