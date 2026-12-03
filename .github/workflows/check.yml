@@ -3,19 +3,14 @@ name: Check
 on:
   push:
     branches: ["main"]
-    paths:
+    paths: &check-paths
       - ".github/workflows/check.yml"
       - "flake.nix"
       - "flake.lock"
       - "module.nix"
       - "modules/**"
   pull_request:
-    paths:
-      - ".github/workflows/check.yml"
-      - "flake.nix"
-      - "flake.lock"
-      - "module.nix"
-      - "modules/**"
+    paths: *check-paths
 
 permissions:
   contents: read
