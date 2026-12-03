@@ -25,15 +25,6 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Check for updates
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          outdated=$(./update.sh --outdated | xargs)
-          echo "outdated=$outdated" >> "$GITHUB_OUTPUT"
-
       - name: Check cache configuration
         env:
           CACHIX_CACHE_NAME: ${{ vars.CACHIX_CACHE_NAME }}
@@ -49,11 +40,12 @@ jobs:
         id: update
         env:
           GH_TOKEN: ${{ github.token }}
-          OUTDATED: ${{ steps.check.outputs.outdated }}
         run: |
           set -euo pipefail
-          for channel in $OUTDATED; do
+          channels=()
+          for channel in stable nightly; do
             ./update.sh "$channel"
+            git diff --quiet -- "sources/$channel.nix" || channels+=("$channel")
           done
           nix flake update
           git diff --quiet && exit 0
@@ -61,12 +53,8 @@ jobs:
           nix build --no-link --no-update-lock-file .#checks.x86_64-linux.module
 
           # A nixpkgs update changes both channels.
-          if git diff --quiet -- flake.lock; then
-            channels=$OUTDATED
-          else
-            channels="stable nightly"
-          fi
-          echo "channels=$(jq -cn --arg channels "$channels" '$channels | split(" ") | map(select(. != ""))')" >> "$GITHUB_OUTPUT"
+          git diff --quiet -- flake.lock || channels=(stable nightly)
+          echo "channels=$(jq -cn --args '$ARGS.positional' "${channels[@]}")" >> "$GITHUB_OUTPUT"
 
       - name: Upload candidate
         if: steps.update.outputs.channels

@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Usage: ./update.sh stable|nightly [version]
-#        ./update.sh --outdated   lists channels behind their latest release
 set -euo pipefail
 cd "$(dirname "$0")"
 
-if [[ $# -lt 1 || $# -gt 2 || ($1 != stable && $1 != nightly && $1 != --outdated) || ($1 == --outdated && $# != 1) ]]; then
-  echo "Usage: $0 stable|nightly [version] | --outdated" >&2
+if [[ $# -lt 1 || $# -gt 2 || ($1 != stable && $1 != nightly) ]]; then
+  echo "Usage: $0 stable|nightly [version]" >&2
   exit 1
 fi
 
@@ -35,15 +34,6 @@ fix_hash() {
   [[ -n $hash ]] || { echo "$log" >&2; echo "Could not compute $1. Use stock Nix through NIX=/path/to/nix." >&2; exit 1; }
   set_value "$1" "$hash"
 }
-
-if [[ $1 == --outdated ]]; then
-  for channel in stable nightly; do
-    file=sources/$channel.nix
-    version=$(latest "$channel") || exit 1
-    [[ $version == "$(get version)" ]] || echo "$channel"
-  done
-  exit 0
-fi
 
 channel=$1
 file=sources/$channel.nix
