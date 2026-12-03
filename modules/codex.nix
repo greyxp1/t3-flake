@@ -1,37 +1,21 @@
-self: {
-  config,
+{
+  provider,
+  enabled,
+  instructions,
+  skills,
+}: {
   lib,
   pkgs,
   ...
 }: let
-  cfg = config.programs.t3code;
-  codex = cfg.providers.codex;
   format = pkgs.formats.toml {};
-  instructions = lib.concatStringsSep "\n" (lib.filter (s: s != "") [cfg.instructions codex.instructions]);
   instructionsFile = pkgs.writeText "codex-AGENTS.md" instructions;
 in {
   options.programs.t3code.providers.codex = {
-    enable = lib.mkEnableOption "Codex, which requires `programs.t3code.enable`";
-    package = lib.mkOption {
-      type = lib.types.package;
-      default = self.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
-      defaultText = lib.literalExpression "llm-agents.packages.\${pkgs.stdenv.hostPlatform.system}.codex";
-      description = "Codex package.";
-    };
     settings = lib.mkOption {
       type = format.type;
       default = {};
       description = "System-wide Codex settings.";
-    };
-    instructions = lib.mkOption {
-      type = lib.types.lines;
-      default = "";
-      description = "Codex-specific instructions appended to the shared instructions in each Codex home's AGENTS.md.";
-    };
-    skills = lib.mkOption {
-      type = lib.types.attrsOf lib.types.lines;
-      default = {};
-      description = "Codex-specific system-wide skills merged over the shared skills, keyed by name.";
     };
     finalPackage = lib.mkOption {
       type = lib.types.package;
@@ -41,10 +25,10 @@ in {
     };
   };
 
-  config = lib.mkIf (cfg.enable && codex.enable) {
+  config = lib.mkIf enabled {
     programs.t3code.providers.codex.finalPackage = pkgs.symlinkJoin {
       name = "codex-configured";
-      paths = [codex.package];
+      paths = [provider.package];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
         wrapProgram $out/bin/codex --run ${lib.escapeShellArg ''
@@ -67,18 +51,18 @@ in {
           }
         ''}
       '';
-      meta = codex.package.meta;
+      meta = provider.package.meta;
     };
-    environment.systemPackages = [codex.finalPackage];
+    environment.systemPackages = [provider.finalPackage];
     environment.etc =
       {
-        "codex/config.toml".source = format.generate "codex-system-config.toml" codex.settings;
+        "codex/config.toml".source = format.generate "codex-system-config.toml" provider.settings;
       }
       # The /etc layout is part of the contract: Codex discovers each skill as a directory containing SKILL.md.
       // lib.mapAttrs' (name: content:
         lib.nameValuePair "codex/skills/${name}" {
           source = pkgs.writeTextDir "SKILL.md" content;
         })
-      (cfg.skills // codex.skills);
+      skills;
   };
 }

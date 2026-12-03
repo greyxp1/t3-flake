@@ -7,6 +7,29 @@ self: {
 }: let
   cfg = config.programs.t3code;
   json = pkgs.formats.json {};
+  providerModules = {
+    codex = {
+      title = "Codex";
+      package = "codex";
+      module = ./modules/codex.nix;
+      instructionsPath = "each Codex home's AGENTS.md";
+      skillsPath = "/etc/codex/skills";
+    };
+    claudeCode = {
+      title = "Claude Code";
+      package = "claude-code";
+      module = ./modules/claude-code.nix;
+      instructionsPath = "/etc/claude-code/CLAUDE.md";
+      skillsPath = "/etc/claude-code/.claude/skills";
+    };
+    antigravity = {
+      title = "Antigravity CLI";
+      package = "antigravity-cli";
+      module = ./modules/antigravity.nix;
+      instructionsPath = "each Antigravity config directory's AGENTS.md";
+      skillsPath = "each Antigravity config directory's skills.json";
+    };
+  };
   # Takes precedence over the relay client T3 Code downloads into its data directory.
   relayClientEnv.T3CODE_CLOUDFLARED_PATH = lib.getExe cfg.server.connect.relayClient;
   # The headless server applies settings itself before starting.
@@ -33,9 +56,39 @@ self: {
       '';
     });
 in {
-  imports = map (module: lib.modules.importApply module self) [./modules/codex.nix ./modules/claude-code.nix ./modules/antigravity.nix];
+  imports = lib.mapAttrsToList (name: spec: let
+    provider = cfg.providers.${name};
+  in
+    lib.modules.importApply spec.module {
+      inherit provider;
+      enabled = cfg.enable && provider.enable;
+      instructions = lib.concatStringsSep "\n" (lib.filter (s: s != "") [cfg.instructions provider.instructions]);
+      skills = cfg.skills // provider.skills;
+    })
+  providerModules;
 
   options.programs.t3code = {
+    providers =
+      lib.mapAttrs (_: spec: {
+        enable = lib.mkEnableOption "${spec.title}, which requires `programs.t3code.enable`";
+        package = lib.mkOption {
+          type = lib.types.package;
+          default = self.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.${spec.package};
+          defaultText = lib.literalExpression "llm-agents.packages.\${pkgs.stdenv.hostPlatform.system}.${spec.package}";
+          description = "${spec.title} package.";
+        };
+        instructions = lib.mkOption {
+          type = lib.types.lines;
+          default = "";
+          description = "${spec.title} instructions appended to the shared instructions in ${spec.instructionsPath}.";
+        };
+        skills = lib.mkOption {
+          type = lib.types.attrsOf lib.types.lines;
+          default = {};
+          description = "${spec.title} skills merged over the shared skills at ${spec.skillsPath}, keyed by name.";
+        };
+      })
+      providerModules;
     enable = lib.mkEnableOption "T3 Code";
     package = lib.mkOption {
       type = lib.types.package;
