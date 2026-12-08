@@ -1,4 +1,4 @@
-# t3code-flake
+# t3-flake
 
 [T3 Code](https://t3.codes) built from source for x86_64 Linux, aarch64 Linux, and macOS, with a NixOS module. 
 
@@ -7,7 +7,7 @@
 Add the flake as an input:
 
 ```nix
-t3code.url = "github:greyxp1/t3code-flake";
+t3code.url = "github:greyxp1/t3-flake";
 ```
 
 Import the NixOS module. Provider CLIs default to [llm-agents.nix](https://github.com/numtide/llm-agents.nix) packages. Add both binary caches to use pre-built packages.
