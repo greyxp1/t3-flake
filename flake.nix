@@ -62,6 +62,12 @@
                       models = ["model"];
                     };
                   };
+                  opencode = {
+                    enable = true;
+                    package = stub "opencode";
+                    settings.instructions = ["user.md"];
+                    instructions = "OpenCode";
+                  };
                 };
                 desktop = {
                   enable = true;
@@ -111,6 +117,10 @@
             [ "$(jq -r .effortLevel ${etc."claude-code/managed-settings.json".source})" = high ]
             expect ${etc."claude-code/CLAUDE.md".source} "$(printf 'Shared\nClaude')"
             expect ${etc."claude-code/.claude/skills/override/SKILL.md".source} "Shared override"
+
+            [ "$(jq -c .instructions ${etc."opencode/opencode.json".source})" = '["user.md","/etc/opencode/AGENTS.md"]' ]
+            expect ${etc."opencode/AGENTS.md".source} "$(printf 'Shared\nOpenCode')"
+            expect ${etc."opencode/skills/override/SKILL.md".source} "Shared override"
 
             agy_out=$(${providers.antigravity.finalPackage}/bin/agy)
             [ "$agy_out" = "https://gateway.test|" ]

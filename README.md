@@ -69,6 +69,11 @@ Import the NixOS module. Provider CLIs default to [llm-agents.nix](https://githu
         #   models = ["gemini-3-pro"];
         # };
       };
+      opencode = {
+        # enable = true;
+        # package = inputs.t3code.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
+        # settings = {}; # /etc/opencode/opencode.json
+      };
     };
 
     desktop = {

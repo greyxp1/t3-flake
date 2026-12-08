@@ -29,6 +29,13 @@ self: {
       instructionsPath = "each Antigravity config directory's AGENTS.md";
       skillsPath = "each Antigravity config directory's skills.json";
     };
+    opencode = {
+      title = "OpenCode";
+      package = "opencode";
+      module = ./modules/opencode.nix;
+      instructionsPath = "/etc/opencode/AGENTS.md";
+      skillsPath = "/etc/opencode/skills";
+    };
   };
   # Takes precedence over the relay client T3 Code downloads into its data directory.
   relayClientEnv.T3CODE_CLOUDFLARED_PATH = lib.getExe cfg.server.connect.relayClient;
