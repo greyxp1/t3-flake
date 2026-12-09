@@ -19,6 +19,7 @@
   installShellFiles,
   makeDesktopItem,
   rustPlatform,
+  zstd,
   darwin,
   versionCheckHook,
   cctools,
@@ -31,7 +32,24 @@
 let
   pname = "t3code";
   inherit (source) version;
-  pnpm = pnpm_12;
+  # Upstream pins pnpm 12.26.0, whose lockfile records resolved overrides that
+  # older pnpm rejects with --frozen-lockfile. The override retires itself once
+  # nixpkgs pnpm_12 reaches 12.26.0.
+  pnpm =
+    if lib.versionAtLeast pnpm_12.version "12.26.0" then
+      pnpm_12
+    else
+      (pnpm_12.override {
+        version = "12.26.0";
+        srcHash = "sha256-2tfLwn9otsByuIEozksOVV9f7jcPhIkVveMd6CfkQdc=";
+        cargoHash = "sha256-VIwECY9es+86zTHN6nI+E8AakBn+1aB1+U0jbcV2H88=";
+        cargoPatches = [ ];
+        # Clear any advisories nixpkgs attaches to older pnpm_12 (e.g. GHSA-385w-h9pq-mg7q on 12.9.0).
+        knownVulnerabilities = [ ];
+      }).overrideAttrs
+        (old: {
+          buildInputs = old.buildInputs ++ [ zstd ];
+        });
 
   src = fetchFromGitHub {
     owner = "pingdotgg";
