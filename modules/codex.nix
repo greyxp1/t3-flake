@@ -31,7 +31,9 @@ in {
       paths = [provider.package];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
-        wrapProgram $out/bin/codex --run ${lib.escapeShellArg ''
+        # Wrap the original store path directly so /proc/<pid>/comm stays "codex" instead of ".codex-wrapped".
+        rm "$out/bin/codex"
+        makeWrapper "${lib.getExe' provider.package "codex"}" "$out/bin/codex" --run ${lib.escapeShellArg ''
           codex_home="''${CODEX_HOME:-$HOME/.codex}"
           agents_target="$(${pkgs.coreutils}/bin/readlink "$codex_home/AGENTS.md" 2>/dev/null)" || true
           ${

@@ -184,7 +184,9 @@ in {
       paths = [provider.package];
       nativeBuildInputs = [pkgs.makeWrapper];
       postBuild = ''
-        wrapProgram "$out/bin/agy" \
+        # Wrap the original store path directly so /proc/<pid>/comm stays "agy" instead of ".agy-wrapped".
+        rm "$out/bin/agy"
+        makeWrapper "${lib.getExe' provider.package "agy"}" "$out/bin/agy" \
           --run ${lib.escapeShellArg (parseArgsScript + customizationsScript + gatewayScript + acpApiKeyScript)}
       '';
       meta = provider.package.meta;
