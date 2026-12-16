@@ -1,6 +1,6 @@
 {
-  version = "0.1.17-nightly.20261216.6303";
-  hash = "sha256-/7JPlatmOFzR8YLpRv7NkFUGTgLTFgaTdxUVZvT1oiI=";
+  version = "0.1.17-nightly.20261216.6316";
+  hash = "sha256-n79b4kmrTj+5agb8e9ht7pnCjbSNxCsJgt7CMhjhBKM=";
   pnpmDepsHash = "sha256-aSnng910vGRNgIXGsVJB+iSpGLFw8Mra/BCH5pep9X0=";
   cargoHash = "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=";
   spdxRev = "c4a7237ec8f4654e867546f9f409749300f1bf4c";
