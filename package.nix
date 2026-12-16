@@ -48,6 +48,8 @@ let
         knownVulnerabilities = [ ];
       }).overrideAttrs
         (old: {
+          # 12.26.0 already includes the patches nixpkgs backports to older pnpm_12.
+          patches = [ ];
           buildInputs = old.buildInputs ++ [ zstd ];
         });
 
