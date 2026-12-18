@@ -57,12 +57,12 @@ jobs:
         run: |
           set -euo pipefail
           outputs=$(nix eval --json --no-update-lock-file .#packages.${{ matrix.system }} \
-            --apply 'p: map (package: package.outPath) [p.stable p.stable.desktop p.nightly p.nightly.desktop]' \
+            --apply 'p: map (package: package.outPath) [p.stable p.stable.desktop p.stable.pnpm p.nightly p.nightly.desktop]' \
             | jq -r '.[]')
           if nix path-info --store "https://$CACHIX_CACHE_NAME.cachix.org" --stdin <<< "$outputs" >/dev/null 2>&1; then
             echo "All outputs are already cached"
             exit 0
           fi
           nix build --print-build-logs --no-link --no-update-lock-file --print-out-paths \
-            .#packages.${{ matrix.system }}.{stable,stable.desktop,nightly,nightly.desktop} \
+            .#packages.${{ matrix.system }}.{stable,stable.desktop,stable.pnpm,nightly,nightly.desktop} \
             | cachix push "$CACHIX_CACHE_NAME"

@@ -395,7 +395,7 @@ stdenv.mkDerivation {
   versionCheckProgramArg = [ "--version" ];
 
   passthru = {
-    inherit appName resourceMonitor spdxLicenses;
+    inherit appName pnpm resourceMonitor spdxLicenses;
   };
 
   meta = {

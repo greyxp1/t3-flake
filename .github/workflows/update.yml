@@ -36,6 +36,12 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
 
+      # Hash updates need pnpm, which the build jobs cache.
+      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: ${{ vars.CACHIX_CACHE_NAME }}
+          skipPush: true
+
       - name: Update
         id: update
         env:
@@ -103,7 +109,7 @@ jobs:
           CACHIX_CACHE_NAME: ${{ vars.CACHIX_CACHE_NAME }}
         run: |
           set -o pipefail
-          nix build --no-link -L --no-update-lock-file --print-out-paths .#${{ matrix.channel }} .#${{ matrix.channel }}.desktop \
+          nix build --no-link -L --no-update-lock-file --print-out-paths .#${{ matrix.channel }} .#${{ matrix.channel }}.desktop .#${{ matrix.channel }}.pnpm \
             | cachix push "$CACHIX_CACHE_NAME"
           mkdir built && touch "built/${{ matrix.channel }}-${{ matrix.runner }}"
 
