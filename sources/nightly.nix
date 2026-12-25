@@ -1,7 +1,7 @@
 {
-  version = "0.1.18-nightly.20261225.6787";
-  hash = "sha256-oJo1l/3RifKYjOF04nr+c+ErPBGAQBrdTI1fWssDb9c=";
-  pnpmDepsHash = "sha256-0uLGsBj8Z/w8z1JUaW2U3fB02jjGC0NZ8VEQqOm2yW0=";
+  version = "0.1.18-nightly.20261225.6800";
+  hash = "sha256-YFU6KP8ti2CE9Gd/UwVqoBRdDYHgSv64S4zECvt0CF0=";
+  pnpmDepsHash = "sha256-ZAPv231u9gbO13tYFI0Xi12fOOEetAYEB+fV5W5DFC0=";
   cargoHash = "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=";
   spdxRev = "c4a7237ec8f4654e867546f9f409749300f1bf4c";
   spdxHash = "sha256-DnrdJ13M8Vf8Dq8qKlO7Ad5jXa8L9YU9PBlpp7B9BoI=";
